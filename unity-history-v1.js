@@ -1,0 +1,22 @@
+(() => {
+const by=id=>document.getElementById(id), root=by('history-chart'), table=by('history-table'), status=by('history-status'), range=by('history-range');if(!root||!table||!status||!range)return;
+let rows=[],busy=false,timer=null;
+const dateText=s=>s.split('-').reverse().join('.');
+const node=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e;};
+const svgNS='http://www.w3.org/2000/svg';
+function draw(parent,tag,props,text){const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(props))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;parent.append(e);return e;}
+function render(){const days=Number(range.value), cutoff=new Date(Date.now()-(days-1)*86400000).toISOString().slice(0,10);const visible=rows.filter(x=>x.day>=cutoff);
+root.replaceChildren();table.replaceChildren();if(!visible.length){status.textContent='Noch keine Messpunkte in diesem Zeitraum. Der Verlauf füllt sich automatisch mit neuen Bot-Abgleichen.';return;}
+const a=visible[0],b=visible.at(-1),delta=b.total-a.total;status.textContent=visible.length+' erfasste '+(visible.length===1?'Tagesaufnahme':'Tagesaufnahmen')+' · '+b.total+' Clanmitglieder'+(visible.length>1?' · Veränderung: '+(delta>0?'+':'')+delta:' · Weitere Tage folgen automatisch.');
+const W=680,H=270,L=53,R=25,T=23,B=52;const max=Math.max(4,...visible.map(r=>r.total));const span=Math.max(1,Date.parse(b.day)-Date.parse(a.day));const x=r=>visible.length===1?(W+L-R)/2:L+(Date.parse(r.day)-Date.parse(a.day))/span*(W-L-R);const y=n=>H-B-n/max*(H-T-B);
+const svg=draw(root,'svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Mitgliederentwicklung: '+visible.length+' Tagesaufnahmen, aktuell '+b.total,'style':'width:100%;max-width:100%;height:auto;display:block;'});
+for(let i=0;i<=4;i++){const val=Math.round(max*i/4),yy=y(val);draw(svg,'line',{x1:L,x2:W-R,y1:yy,y2:yy,stroke:'#6a566b','stroke-width':1,opacity:.55});draw(svg,'text',{x:L-10,y:yy+4,fill:'#d9c6dd','text-anchor':'end','font-size':12},String(val));}
+const series=[['total','#d58cce'],['public_profiles','#75d2c9']];
+for(const [key,color] of series){if(visible.length>1)draw(svg,'polyline',{points:visible.map(r=>x(r)+','+y(r[key])).join(' '),fill:'none',stroke:color,'stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'});for(const r of visible){const c=draw(svg,'circle',{cx:x(r),cy:y(r[key]),r:4,fill:color});draw(c,'title',{},dateText(r.day)+': '+r[key]);}}
+const labels=visible.length===1?[a]:[a,...(visible.length>3?[visible[Math.floor(visible.length/2)]]:[]),b];for(const r of labels)draw(svg,'text',{x:x(r),y:H-21,'text-anchor':r===a&&visible.length>1?'start':r===b&&visible.length>1?'end':'middle',fill:'#d9c6dd','font-size':12},dateText(r.day));
+const legend=node(root,'p');node(legend,'span','● Clanmitglieder').style.color='#d58cce';node(legend,'span','  ·  ');node(legend,'span','● Freigegebene Profile').style.color='#75d2c9';legend.setAttribute('aria-label','Legende: Rosa = Clanmitglieder, Türkis = freigegebene Profile');
+const tbl=node(table,'table');tbl.style.width='100%';const th=node(node(tbl,'thead'),'tr');for(const text of ['Datum (UTC)','Clanmitglieder','Freigegebene Profile'])node(th,'th',text);const tb=node(tbl,'tbody');for(const r of [...visible].reverse()){const tr=node(tb,'tr');for(const text of [dateText(r.day),r.total,r.public_profiles])node(tr,'td',String(text));}
+}
+async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('https://unity-bewerbungen.marissa-konig12.workers.dev/public-member-history',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.days))throw Error();rows=data.days.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&Number.isInteger(x.total)&&x.total>=1&&Number.isInteger(x.public_profiles)&&x.public_profiles>=0&&x.public_profiles<=x.total).sort((a,b)=>a.day.localeCompare(b.day));render();}catch{rows=[];root.replaceChildren();table.replaceChildren();status.textContent='Die automatische Verlaufsstatistik wartet auf den nächsten erfolgreichen Bot-Abgleich.';}finally{busy=false;}}
+range.addEventListener('change',render);function schedule(){clearInterval(timer);if(!document.hidden){refresh();timer=setInterval(refresh,30000);}}document.addEventListener('visibilitychange',schedule);schedule();
+})();
