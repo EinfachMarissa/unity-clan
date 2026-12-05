@@ -17,9 +17,71 @@
   color: #f2bee5;
   font-size: 13px;
 }
-</style></head><body><header class="new-header"><a class="brand" href="index.html"><span class="unity-mark" aria-hidden="true">U</span><span>UNITY<small>CLAN · OPSUCHT</small></span></a><button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menü</button><nav id="nav" aria-label="Hauptnavigation"><a href="index.html">Start</a><a href="struktur.html">Struktur</a><a href="dienstleistungen.html">Dienstleistungen</a><a href="spielgeld.html">Kreditkarte</a><a href="business.html">Businesscard</a><a href="partner.html">Für Clans</a><a href="community.html">Community</a><a href="familie.html" aria-current="page">Familie</a><a href="regelwerk.html">Regeln</a><div class="nav-actions"><a class="btn secondary" href="https://unity-bewerbungen.marissa-konig12.workers.dev/portal">Anmelden</a><a class="btn" href="bewerbung.html">Beitreten</a></div></nav></header><main><section class="intro"><div><div class="eyebrow">DIE FAMILIE</div><h1>Die Leute, die<br> <em>UNITY sind.</em></h1><p>Hier erscheinen ausschließlich die freiwillig öffentlich freigegebenen Profile aus unserer bestehenden Mitgliederübersicht.</p><div class="actions"><a class="btn" href="struktur.html">Clanstruktur</a><a class="btn secondary" href="https://discord.gg/vN96J7P9Pv">Discord</a></div></div><aside class="intro-aside family-live-card" aria-label="Live aus dem Discord">
+.family-intro {
+  padding-top: clamp(44px, 5vw, 72px) !important;
+  padding-bottom: clamp(32px, 5vw, 62px) !important;
+  gap: clamp(22px, 4vw, 58px);
+}
+.family-intro h1 em {
+  color: #f3a5dc;
+  background: linear-gradient(105deg, #f8b5e3, #bba8f1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.family-intro .family-live-card { border-radius: 20px; }
+.family-intro .family-live-count { font-size: clamp(36px, 5vw, 60px); }
+section.family-members:not(.hero):not(.intro) { padding-top: 20px; }
+.family-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 180px) auto;
+  align-items: center;
+  justify-content: start;
+  gap: 10px;
+}
+.family-tools .search-input { width: 100%; margin: 0; min-height: 46px; }
+.family-tools #family-clear { min-height: 46px; padding: 8px 13px; font-size: 13px; }
+.family-members #family-note { margin-top: 11px; color: #d3bdd1; font-size: 13px; }
+.family-members .family-list { gap: 24px; margin-top: 16px; }
+.family-members .family-group h3 {
+  justify-content: flex-start;
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 10px;
+  font-size: 17px;
+}
+.family-members .family-group h3::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: #604267;
+}
+.family-members .family-group-count { order: 2; }
+.family-members .family-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 185px), 1fr));
+  gap: 8px;
+}
+.family-members .family-card { border-radius: 9px; gap: 9px; padding: 8px 10px; }
+.family-members .family-card strong { display: block; font-size: 14px; }
+.family-members .family-card small { font-size: 12px; }
+.family-members .family-card .initial { width: 34px; height: 34px; border-radius: 50%; }
+@media (max-width: 640px) {
+  .family-tools { grid-template-columns: minmax(0, 1fr) auto; }
+  .family-tools #family-search { grid-column: 1 / -1; }
+  .family-intro h1 { font-size: clamp(40px, 10.5vw, 65px); }
+}
+@media (forced-colors: active) {
+  .family-intro h1 em { -webkit-text-fill-color: CanvasText; }
+}
+</style></head><body><header class="new-header"><a class="brand" href="index.html"><span class="unity-mark" aria-hidden="true">U</span><span>UNITY<small>CLAN · OPSUCHT</small></span></a><button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menü</button><nav id="nav" aria-label="Hauptnavigation"><a href="index.html">Start</a><a href="struktur.html">Struktur</a><a href="dienstleistungen.html">Dienstleistungen</a><a href="spielgeld.html">Kreditkarte</a><a href="business.html">Businesscard</a><a href="partner.html">Für Clans</a><a href="community.html">Community</a><a href="familie.html" aria-current="page">Familie</a><a href="regelwerk.html">Regeln</a><div class="nav-actions"><a class="btn secondary" href="https://unity-bewerbungen.marissa-konig12.workers.dev/portal">Anmelden</a><a class="btn" href="bewerbung.html">Beitreten</a></div></nav></header><main><section class="intro family-intro"><div><div class="eyebrow">DIE FAMILIE</div><h1>Die Leute, die<br> <em>UNITY sind.</em></h1><p>Von der Führung bis zum Clanmitglied. Hier findest du die öffentlichen Profile unserer UNITY-Familie.</p><div class="actions"><a class="btn" href="struktur.html">Clanstruktur</a><a class="btn secondary" href="https://discord.gg/vN96J7P9Pv">Discord</a></div></div><aside class="intro-aside family-live-card" aria-label="Live aus dem Discord">
   <div class="eyebrow">LIVE AUS DEM DISCORD</div>
   <strong class="family-live-count" id="member-total">—</strong>
   <p class="family-live-label">Clanmitglieder</p>
   <p id="live-member-status" class="muted">Live-Verbindung wird aufgebaut …</p>
-</aside></section><section id="mitglieder" class="chapter"><div class="eyebrow">ÖFFENTLICHE PROFILE</div><h2>Unsere Familie</h2><label class="search-label" for="family-search">Mitglieder finden</label><input class="search-input" type="search" id="family-search" placeholder="Minecraft-Name oder Rang" autocomplete="off"><label class="search-label" for="family-rank">Nach Rang filtern</label><select class="search-input" id="family-rank"><option value="">Alle Ränge</option></select><button class="btn secondary" id="family-clear" type="button">Filter zurücksetzen</button><div id="family-note" role="status">Mitgliederübersicht wird geladen …</div><div id="family-list" class="family-list"></div><p class="muted">Dein öffentliches Profil kannst du im Discord-Kanal <a href="https://discord.com/channels/1575314431921881098/1576549021043134474">profil-eintragung</a> eintragen. Beim Rollenentzug wird es automatisch entfernt; für einen freiwilligen Widerruf kontaktiere die Clanleitung.</p></section><section class="chapter"><div class="callout"><div><h2>Dein Profil, deine Entscheidung</h2><p>Öffentliche Profile sind freiwillig. Die übrigen Mitglieder bleiben privat.</p></div><a class="btn" href="https://discord.gg/vN96J7P9Pv">Zum Discord</a></div></section></main><footer class="new-footer"><div class="footer-layout"><div><strong>UNITY</strong><p>Zusammenhalt. Respekt. Fairplay.</p><a class="btn secondary" href="https://discord.gg/vN96J7P9Pv">Discord</a></div><div><strong>Clan</strong><a href="struktur.html">Struktur</a><a href="familie.html">Familie</a><a href="regelwerk.html">Regeln</a></div><div><strong>Entdecken</strong><a href="dienstleistungen.html">Dienstleistungen</a><a href="spielgeld.html">Kreditkarte</a><a href="community.html">Community</a></div><div><strong>Mitmachen</strong><a href="bewerbung.html">Bewerbung</a><a href="bewerbungsstatus.html">Bewerbungsstatus</a><a href="https://unity-bewerbungen.marissa-konig12.workers.dev/portal">Mitgliederportal</a><a href="start.html">Erste Schritte</a></div></div><p class="footnote">© UNITY · Eigenständiger Minecraft-Clan auf OPSUCHT.NET · Keine offizielle Webseite von OPSUCHT.NET. Alle Spielgeldbeträge beziehen sich ausschließlich auf die Spielwelt.</p></footer><script>const menu=document.querySelector(".menu-toggle");const navigation=document.querySelector("nav");menu.addEventListener("click",()=>{menu.setAttribute("aria-expanded",String(navigation.classList.toggle("open")))});</script><script src="unity-data-live-v1.js?v=family-2"></script><script src="unity-feedback.js"></script></body></html>
+</aside></section><section id="mitglieder" class="chapter family-members" aria-label="Öffentliche Mitgliederprofile">
+<div class="family-tools">
+  <input class="search-input" type="search" id="family-search" aria-label="Mitglieder finden" placeholder="Nach Namen suchen" autocomplete="off">
+  <select class="search-input" id="family-rank" aria-label="Nach Rang filtern"><option value="">Alle Ränge</option></select>
+  <button class="btn secondary" id="family-clear" type="button">Filter zurücksetzen</button>
+</div><div id="family-note" role="status">Mitgliederübersicht wird geladen …</div><div id="family-list" class="family-list"></div><p class="muted">Dein öffentliches Profil kannst du im Discord-Kanal <a href="https://discord.com/channels/1575314431921881098/1576549021043134474">profil-eintragung</a> eintragen. Beim Rollenentzug wird es automatisch entfernt; für einen freiwilligen Widerruf kontaktiere die Clanleitung.</p></section><section class="chapter"><div class="callout"><div><h2>Dein Profil, deine Entscheidung</h2><p>Öffentliche Profile sind freiwillig. Die übrigen Mitglieder bleiben privat.</p></div><a class="btn" href="https://discord.gg/vN96J7P9Pv">Zum Discord</a></div></section></main><footer class="new-footer"><div class="footer-layout"><div><strong>UNITY</strong><p>Zusammenhalt. Respekt. Fairplay.</p><a class="btn secondary" href="https://discord.gg/vN96J7P9Pv">Discord</a></div><div><strong>Clan</strong><a href="struktur.html">Struktur</a><a href="familie.html">Familie</a><a href="regelwerk.html">Regeln</a></div><div><strong>Entdecken</strong><a href="dienstleistungen.html">Dienstleistungen</a><a href="spielgeld.html">Kreditkarte</a><a href="community.html">Community</a></div><div><strong>Mitmachen</strong><a href="bewerbung.html">Bewerbung</a><a href="bewerbungsstatus.html">Bewerbungsstatus</a><a href="https://unity-bewerbungen.marissa-konig12.workers.dev/portal">Mitgliederportal</a><a href="start.html">Erste Schritte</a></div></div><p class="footnote">© UNITY · Eigenständiger Minecraft-Clan auf OPSUCHT.NET · Keine offizielle Webseite von OPSUCHT.NET. Alle Spielgeldbeträge beziehen sich ausschließlich auf die Spielwelt.</p></footer><script>const menu=document.querySelector(".menu-toggle");const navigation=document.querySelector("nav");menu.addEventListener("click",()=>{menu.setAttribute("aria-expanded",String(navigation.classList.toggle("open")))});</script><script src="unity-data-live-v1.js?v=family-2"></script><script src="unity-feedback.js"></script></body></html>
