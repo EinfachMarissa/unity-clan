@@ -5,11 +5,15 @@ const set=(id,val)=>{if(by(id))by(id).textContent=val;};
 let profiles=[],loaded=false,signature='',busy=false,timer=null; const memberList=by('member-list'),memberStatus=by('member-status');
 const rankOrder = new Map([
   ['anführer', 51],
+  ['führung', 51],
   ['co-anführer', 40],
   ['ko-anführer', 40],
+  ['co-führung', 40],
+  ['ko-führung', 40],
   ['clanmitglied', 1],
   ['neuling', 0],
 ]);
+const leadershipRanks = new Set(['anführer', 'co-anführer', 'ko-anführer', 'führung', 'co-führung', 'ko-führung']);
 const familyMarkers = new Map([
   ['einfachmarissa', { symbol: '👑', label: 'Clanleitung' }],
   ['skullhed2626', { symbol: '•', displayName: 'Skullhead 2626' }],
@@ -31,8 +35,17 @@ function familyMarker(name) {
 
 function render(){if(!list||!loaded)return;const q=(search?.value||'').trim().toLocaleLowerCase('de'),rank=filter?.value||'';
 const visible=profiles.filter(m=>(!rank||m.rank===rank)&&`${m.name} ${familyMarker(m.name)?.displayName ?? ''} ${m.rank}`.toLocaleLowerCase('de').includes(q));const groups=new Map();
-for(const m of visible){if(!groups.has(m.rank))groups.set(m.rank,[]);groups.get(m.rank).push(m);}
-list.replaceChildren();for(const [rank,people] of groups){const group=add(list,'article',undefined,'family-group');add(group,'h3',rank+' · '+people.length);const cards=add(group,'div',undefined,'family-grid');for(const m of people){const card=add(cards,'div',undefined,'family-card');const initial=add(card,'span',[...m.name][0]?.toUpperCase()||'U','initial');initial.setAttribute('aria-hidden','true');const text=add(card,'div');const marker = familyMarker(m.name);
+for (const member of visible) {
+  const groupName = leadershipRanks.has(member.rank.toLocaleLowerCase('de')) ? 'Führung' : member.rank;
+  if (!groups.has(groupName)) groups.set(groupName, []);
+  groups.get(groupName).push(member);
+}
+list.replaceChildren();for(const [rank,people] of groups){
+const group=add(list,'article',undefined,'family-group');
+const heading = add(group, 'h3', rank);
+const count = add(heading, 'span', String(people.length), 'family-group-count');
+count.setAttribute('aria-hidden', 'true');
+const cards=add(group,'div',undefined,'family-grid');for(const m of people){const card=add(cards,'div',undefined,'family-card');const initial=add(card,'span',[...m.name][0]?.toUpperCase()||'U','initial');initial.setAttribute('aria-hidden','true');const text=add(card,'div');const marker = familyMarker(m.name);
 const name = add(text, 'strong');
 if (marker) {
   const symbol = add(name, 'span', marker.symbol + ' ');
