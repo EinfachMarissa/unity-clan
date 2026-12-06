@@ -22,7 +22,26 @@ const rankOrder = new Map([
   ['clanmitglied', 1],
   ['neuling', 0],
 ]);
-const leadershipRanks = new Set(['anführer', 'co-anführer', 'ko-anführer', 'führung', 'co-führung', 'ko-führung']);
+const familyRankOrder = [
+  'Anführer', 'Co-Anführer', 'Administrator',
+  'Finanzleitung', 'Discordleitung', 'Supportleitung', 'Rekrutierungsleitung',
+  'Developmentleitung', 'Eventleitung', 'Lagerleitung', 'Builderleitung',
+  'Farmerleitung', 'Kartenbauleitung', 'Shopleitung', 'Leitungsebene',
+  'Moderator', 'Supporter', 'Hilfe & Support', 'Sr. Rekrutierer',
+  'Rekrutierer', 'Werbemanager', 'Eventhelfer +', 'Eventhelfer', 'Marketing & Events',
+  'Developer', 'Systemsicherheit', 'Website Verwaltung', 'Techniker',
+  'Lagerhelfer', 'Builder', 'Farmer', 'Kartenbauhelfer', 'Kartenbauer', 'Kartenwerbung',
+];
+const familyRankByName = new Map(familyRankOrder.map(rank => [rank.toLocaleLowerCase('de'), rank]));
+for (const [alias, rank] of [
+  ['führung', 'Anführer'], ['ko-anführer', 'Co-Anführer'],
+  ['co-führung', 'Co-Anführer'], ['ko-führung', 'Co-Anführer'],
+  ['administration', 'Administrator'], ['admin', 'Administrator'],
+]) {
+  familyRankByName.set(alias, rank);
+}
+const familyRankIndex = new Map(familyRankOrder.map((rank, index) => [rank, index]));
+let familyProfiles = [];
 const familyMarkers = new Map([
   ['einfachmarissa', { symbol: '👑', label: 'Clanleitung' }],
   ['skullhed2626', { symbol: '•', displayName: 'Skullhead 2626' }],
@@ -43,9 +62,9 @@ function familyMarker(name) {
 }
 
 function render(){if(!list||!loaded)return;const q=(search?.value||'').trim().toLocaleLowerCase('de'),rank=filter?.value||'';
-const visible=profiles.filter(m=>(!rank||m.rank===rank)&&`${m.name} ${familyMarker(m.name)?.displayName ?? ''} ${m.rank}`.toLocaleLowerCase('de').includes(q));const groups=new Map();
+const visible=familyProfiles.filter(m=>(!rank||m.rank===rank)&&`${m.name} ${familyMarker(m.name)?.displayName ?? ''} ${m.rank}`.toLocaleLowerCase('de').includes(q));const groups=new Map();
 for (const member of visible) {
-  const groupName = leadershipRanks.has(member.rank.toLocaleLowerCase('de')) ? 'Führung' : member.rank;
+  const groupName = member.rank || 'Mitglieder';
   if (!groups.has(groupName)) groups.set(groupName, []);
   groups.get(groupName).push(member);
 }
@@ -62,15 +81,30 @@ if (marker) {
   else symbol.setAttribute('aria-hidden', 'true');
 }
 add(name, 'span', marker?.displayName ?? m.name);
-add(text, 'small', m.rank);}}
-if(note)note.textContent=visible.length+' von '+profiles.length+' öffentlichen Profilen'+(visible.length===0?' · Keine passenden Profile.':'');
+if (m.rank) add(text, 'small', m.rank);}}
+if(note)note.textContent=visible.length+' von '+familyProfiles.length+' öffentlichen Profilen'+(visible.length===0?' · Keine passenden Profile.':'');
 }
 search?.addEventListener('input',render);filter?.addEventListener('change',render);by('family-clear')?.addEventListener('click',()=>{if(search)search.value='';if(filter)filter.value='';render();search?.focus();});
 async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('https://unity-bewerbungen.marissa-konig12.workers.dev/public-members',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const data=await r.json();
 if(!Array.isArray(data.members)||!Number.isInteger(data.count))throw Error();const fresh=data.updated_at?new Date(data.updated_at*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—'; const marker=JSON.stringify([data.count,data.members]); if(dataNote)dataNote.textContent='Live-Daten · Letzter Bot-Abgleich: '+fresh+' Uhr. Nicht freigegebene Profile werden nicht angezeigt.'; set('live-member-status','Live verbunden · Letzter Bot-Abgleich: '+fresh+' Uhr'); if(loaded&&marker===signature)return;signature=marker;profiles=data.members.filter(m=>m&&typeof m.name==='string'&&m.name.trim()).map(publicProfile).sort((a, b) => b.rankLevel - a.rankLevel || a.name.localeCompare(b.name, 'de'));
 const total=Number.isInteger(data.count)&&data.count>=profiles.length?data.count:null, ranks=new Map();for(const p of profiles)ranks.set(p.rank,(ranks.get(p.rank)||0)+1);
 set('member-total',total??'—');set('member-public',profiles.length);set('member-ranks',ranks.size);
-if(filter){const selected=filter.value;filter.replaceChildren();const all=add(filter,'option','Alle Ränge');all.value='';for(const rank of ranks.keys()) {const e=add(filter,'option',rank);e.value=rank;}if(ranks.has(selected))filter.value=selected;}
+if (list) {
+  familyProfiles = profiles.map(({ name, rank }) => ({
+    name, rank: familyRankByName.get(rank.toLocaleLowerCase('de')) ?? '',
+  })).sort((a, b) =>
+    (familyRankIndex.get(a.rank) ?? familyRankOrder.length)
+    - (familyRankIndex.get(b.rank) ?? familyRankOrder.length)
+    || a.name.localeCompare(b.name, 'de')
+  );
+}
+if (filter) {
+  const selected = filter.value;
+  filter.replaceChildren();
+  add(filter, 'option', 'Alle Ränge').value = '';
+  for (const rank of familyRankOrder) add(filter, 'option', rank).value = rank;
+  if (familyRankIndex.has(selected)) filter.value = selected;
+}
 if(dist){dist.replaceChildren();if(!ranks.size)add(dist,'p','Noch keine freigegebenen Rangdaten.');for(const [rank,count] of [...ranks].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'de'))){const row=add(dist,'div',undefined,'family-group');add(row,'h3',rank+' · '+count+' ('+Math.round(count/profiles.length*100)+' %)');const bar=add(row,'progress');bar.max=profiles.length;bar.value=count;bar.setAttribute('aria-label',rank+': '+count+' von '+profiles.length+' öffentlichen Profilen');bar.style.width='100%';bar.style.accentColor='#d58cce';}}
 if(total!==null){const delta=total-3;set('history-summary','29.11.2026: 3 Mitglieder • Jetzt: '+total+' Mitglieder'+(delta===0?' • Unverändert':' • '+(delta>0?'+':'')+delta));}else set('history-summary','Aktuelle Mitgliederzahl nicht verfügbar');
 if(memberList){memberList.replaceChildren();for(const member of profiles){const card=add(memberList,'article',undefined,'tile');add(card,'h3',member.name,'member-name');add(card,'p',member.rank);}} if(memberStatus)memberStatus.textContent=(total===null?'':total+' Clanmitglieder · ')+profiles.length+' öffentliche Profile'; loaded=true;render();
