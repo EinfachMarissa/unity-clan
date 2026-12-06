@@ -68,6 +68,9 @@ for (const [alias, rank] of [
   familyRankByName.set(alias, rank);
 }
 const familyRankIndex = new Map(familyRankOrder.map((rank, index) => [rank, index]));
+familyRankByName.set('clanmitglied', 'Clanmitglied');
+familyRankEmoji.set('Clanmitglied', '⚔️');
+familyRankIndex.set('Clanmitglied', familyRankOrder.length);
 let familyProfiles = [];
 const familyMarkers = new Map([
   ['einfachmarissa', { symbol: '👑', label: 'Clanleitung' }],
@@ -125,8 +128,8 @@ if (list) {
   familyProfiles = profiles.map(({ name, rank }) => ({
     name, rank: familyRankByName.get(rank.toLocaleLowerCase('de')) ?? '',
   })).sort((a, b) =>
-    (familyRankIndex.get(a.rank) ?? familyRankOrder.length)
-    - (familyRankIndex.get(b.rank) ?? familyRankOrder.length)
+    (familyRankIndex.get(a.rank) ?? familyRankIndex.size)
+    - (familyRankIndex.get(b.rank) ?? familyRankIndex.size)
     || a.name.localeCompare(b.name, 'de')
   );
 }
