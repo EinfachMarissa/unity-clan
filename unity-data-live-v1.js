@@ -22,16 +22,43 @@ const rankOrder = new Map([
   ['clanmitglied', 1],
   ['neuling', 0],
 ]);
-const familyRankOrder = [
-  'Anführer', 'Co-Anführer', 'Administrator',
-  'Finanzleitung', 'Discordleitung', 'Supportleitung', 'Rekrutierungsleitung',
-  'Developmentleitung', 'Eventleitung', 'Lagerleitung', 'Builderleitung',
-  'Farmerleitung', 'Kartenbauleitung', 'Shopleitung', 'Leitungsebene',
-  'Moderator', 'Supporter', 'Hilfe & Support', 'Sr. Rekrutierer',
-  'Rekrutierer', 'Werbemanager', 'Eventhelfer +', 'Eventhelfer', 'Marketing & Events',
-  'Developer', 'Systemsicherheit', 'Website Verwaltung', 'Techniker',
-  'Lagerhelfer', 'Builder', 'Farmer', 'Kartenbauhelfer', 'Kartenbauer', 'Kartenwerbung',
-];
+const familyRankEmoji = new Map([
+  ['Anführer', '👑'],
+  ['Co-Anführer', '👑'],
+  ['Administrator', '🔑'],
+  ['Finanzleitung', '💰'],
+  ['Discordleitung', '💬'],
+  ['Supportleitung', '🛡️'],
+  ['Rekrutierungsleitung', '📣'],
+  ['Developmentleitung', '⚙️'],
+  ['Eventleitung', '🎉'],
+  ['Lagerleitung', '🗄️'],
+  ['Builderleitung', '🏗️'],
+  ['Farmerleitung', '🚜'],
+  ['Kartenbauleitung', '🗺️'],
+  ['Shopleitung', '🏪'],
+  ['Leitungsebene', '⭐'],
+  ['Moderator', '⚖️'],
+  ['Supporter', '🎧'],
+  ['Hilfe & Support', '🤝'],
+  ['Sr. Rekrutierer', '🎯'],
+  ['Rekrutierer', '👥'],
+  ['Werbemanager', '📢'],
+  ['Eventhelfer +', '🎊'],
+  ['Eventhelfer', '🎈'],
+  ['Marketing & Events', '🎟️'],
+  ['Developer', '💻'],
+  ['Systemsicherheit', '🔒'],
+  ['Website Verwaltung', '🌐'],
+  ['Techniker', '🛠️'],
+  ['Lagerhelfer', '📦'],
+  ['Builder', '🧱'],
+  ['Farmer', '🌾'],
+  ['Kartenbauhelfer', '🧭'],
+  ['Kartenbauer', '🗺️'],
+  ['Kartenwerbung', '🪧'],
+]);
+const familyRankOrder = [...familyRankEmoji.keys()];
 const familyRankByName = new Map(familyRankOrder.map(rank => [rank.toLocaleLowerCase('de'), rank]));
 for (const [alias, rank] of [
   ['führung', 'Anführer'], ['ko-anführer', 'Co-Anführer'],
@@ -57,6 +84,11 @@ function publicProfile(member) {
   return { name, rank, rankLevel };
 }
 
+function familyRankLabel(rank) {
+  const emoji = familyRankEmoji.get(rank);
+  return emoji ? emoji + ' ' + rank : rank;
+}
+
 function familyMarker(name) {
   return familyMarkers.get(name.toLocaleLowerCase('de').replace(/\s+/gu, ''));
 }
@@ -70,7 +102,7 @@ for (const member of visible) {
 }
 list.replaceChildren();for(const [rank,people] of groups){
 const group=add(list,'article',undefined,'family-group');
-const heading = add(group, 'h3', rank);
+const heading = add(group, 'h3', familyRankLabel(rank));
 const count = add(heading, 'span', String(people.length), 'family-group-count');
 count.setAttribute('aria-hidden', 'true');
 const cards=add(group,'div',undefined,'family-grid');for(const m of people){const card=add(cards,'div',undefined,'family-card');const initial=add(card,'span',[...m.name][0]?.toUpperCase()||'U','initial');initial.setAttribute('aria-hidden','true');const text=add(card,'div');const marker = familyMarker(m.name);
@@ -81,7 +113,7 @@ if (marker) {
   else symbol.setAttribute('aria-hidden', 'true');
 }
 add(name, 'span', marker?.displayName ?? m.name);
-if (m.rank) add(text, 'small', m.rank);}}
+if (m.rank) add(text, 'small', familyRankLabel(m.rank));}}
 if(note)note.textContent=visible.length+' von '+familyProfiles.length+' öffentlichen Profilen'+(visible.length===0?' · Keine passenden Profile.':'');
 }
 search?.addEventListener('input',render);filter?.addEventListener('change',render);by('family-clear')?.addEventListener('click',()=>{if(search)search.value='';if(filter)filter.value='';render();search?.focus();});
@@ -102,7 +134,7 @@ if (filter) {
   const selected = filter.value;
   filter.replaceChildren();
   add(filter, 'option', 'Alle Ränge').value = '';
-  for (const rank of familyRankOrder) add(filter, 'option', rank).value = rank;
+  for (const rank of familyRankOrder) add(filter, 'option', familyRankLabel(rank)).value = rank;
   if (familyRankIndex.has(selected)) filter.value = selected;
 }
 if(dist){dist.replaceChildren();if(!ranks.size)add(dist,'p','Noch keine freigegebenen Rangdaten.');for(const [rank,count] of [...ranks].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'de'))){const row=add(dist,'div',undefined,'family-group');add(row,'h3',rank+' · '+count+' ('+Math.round(count/profiles.length*100)+' %)');const bar=add(row,'progress');bar.max=profiles.length;bar.value=count;bar.setAttribute('aria-label',rank+': '+count+' von '+profiles.length+' öffentlichen Profilen');bar.style.width='100%';bar.style.accentColor='#d58cce';}}
