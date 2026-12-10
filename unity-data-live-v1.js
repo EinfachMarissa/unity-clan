@@ -102,14 +102,12 @@ function familyRankNames(value) {
   }).filter(Boolean);
 }
 
-const familyTestProfiles = familyRankOrder.map(rank => ({ name: 'Test', rank, isTest: true }));
-
 function familyMarker(name) {
   return familyMarkers.get(name.toLocaleLowerCase('de').replace(/\s+/gu, ''));
 }
 
 function render(){if(!list||!loaded)return;const q=(search?.value||'').trim().toLocaleLowerCase('de'),rank=filter?.value||'';
-const visible=[...familyProfiles,...familyTestProfiles].filter(m=>(!rank||m.rank.split(' / ').includes(rank))&&`${m.name} ${familyMarker(m.name)?.displayName ?? ''} ${m.rank}`.toLocaleLowerCase('de').includes(q));const groups=new Map();
+const visible=familyProfiles.filter(m=>(!rank||m.rank.split(' / ').includes(rank))&&`${m.name} ${familyMarker(m.name)?.displayName ?? ''} ${m.rank}`.toLocaleLowerCase('de').includes(q));const groups=new Map();
 for (const member of visible) {
   const groupName = member.rank || 'Mitglieder';
   if (!groups.has(groupName)) groups.set(groupName, []);
@@ -118,8 +116,7 @@ for (const member of visible) {
 list.replaceChildren();for(const [rank,people] of [...groups].sort(([a],[b]) => (familyRankIndex.get(a) ?? familyRankIndex.size) - (familyRankIndex.get(b) ?? familyRankIndex.size))){
 const group=add(list,'article',undefined,'family-group');
 const heading = add(group, 'h3', familyRankLabel(rank));
-const memberCount = people.filter(person => !person.isTest).length;
-if (memberCount) add(heading, 'span', String(memberCount), 'family-group-count').setAttribute('aria-hidden', 'true');
+add(heading, 'span', String(people.length), 'family-group-count').setAttribute('aria-hidden', 'true');
 const cards=add(group,'div',undefined,'family-grid');for(const m of people){const card=add(cards,'div',undefined,'family-card');const initial=add(card,'span',[...m.name][0]?.toUpperCase()||'U','initial');initial.setAttribute('aria-hidden','true');const text=add(card,'div');const marker = familyMarker(m.name);
 const name = add(text, 'strong');
 if (marker) {
@@ -128,11 +125,9 @@ if (marker) {
   else symbol.setAttribute('aria-hidden', 'true');
 }
 add(name, 'span', marker?.displayName ?? m.name);
-if (m.isTest) add(text, 'small', 'Testprofil');
 if (m.rank) add(text, 'small', m.rank.split(' / ').map(familyRankLabel).join(' / '));}}
 if(note){
-  const examples=visible.filter(profile=>profile.isTest).length;
-  note.textContent=(visible.length-examples)+' von '+familyProfiles.length+' öffentlichen Profilen'+(examples?' · '+examples+' Testprofile':'')+(visible.length===0?' · Keine passenden Profile.':'');
+  note.textContent=visible.length+' von '+familyProfiles.length+' öffentlichen Profilen'+(visible.length===0?' · Keine passenden Profile.':'');
 }
 }
 search?.addEventListener('input',render);filter?.addEventListener('change',render);by('family-clear')?.addEventListener('click',()=>{if(search)search.value='';if(filter)filter.value='';render();search?.focus();});
