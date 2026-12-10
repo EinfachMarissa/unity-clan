@@ -102,31 +102,24 @@ function familyRankNames(value) {
   }).filter(Boolean);
 }
 
-if (list) {
-  const overview = document.createElement('details');
-  overview.className = 'family-group';
-  add(overview, 'summary', 'Alle Discord-Rollen');
-  const roles = add(overview, 'ul');
-  for (const rank of familyRankOrder) add(roles, 'li', familyRankLabel(rank));
-  list.before(overview);
-}
+const familyTestProfiles = familyRankOrder.map(rank => ({ name: 'Test', rank, isTest: true }));
 
 function familyMarker(name) {
   return familyMarkers.get(name.toLocaleLowerCase('de').replace(/\s+/gu, ''));
 }
 
 function render(){if(!list||!loaded)return;const q=(search?.value||'').trim().toLocaleLowerCase('de'),rank=filter?.value||'';
-const visible=familyProfiles.filter(m=>(!rank||m.rank.split(' / ').includes(rank))&&`${m.name} ${familyMarker(m.name)?.displayName ?? ''} ${m.rank}`.toLocaleLowerCase('de').includes(q));const groups=new Map();
+const visible=[...familyProfiles,...familyTestProfiles].filter(m=>(!rank||m.rank.split(' / ').includes(rank))&&`${m.name} ${familyMarker(m.name)?.displayName ?? ''} ${m.rank}`.toLocaleLowerCase('de').includes(q));const groups=new Map();
 for (const member of visible) {
   const groupName = member.rank || 'Mitglieder';
   if (!groups.has(groupName)) groups.set(groupName, []);
   groups.get(groupName).push(member);
 }
-list.replaceChildren();for(const [rank,people] of groups){
+list.replaceChildren();for(const [rank,people] of [...groups].sort(([a],[b]) => (familyRankIndex.get(a) ?? familyRankIndex.size) - (familyRankIndex.get(b) ?? familyRankIndex.size))){
 const group=add(list,'article',undefined,'family-group');
 const heading = add(group, 'h3', familyRankLabel(rank));
-const count = add(heading, 'span', String(people.length), 'family-group-count');
-count.setAttribute('aria-hidden', 'true');
+const memberCount = people.filter(person => !person.isTest).length;
+if (memberCount) add(heading, 'span', String(memberCount), 'family-group-count').setAttribute('aria-hidden', 'true');
 const cards=add(group,'div',undefined,'family-grid');for(const m of people){const card=add(cards,'div',undefined,'family-card');const initial=add(card,'span',[...m.name][0]?.toUpperCase()||'U','initial');initial.setAttribute('aria-hidden','true');const text=add(card,'div');const marker = familyMarker(m.name);
 const name = add(text, 'strong');
 if (marker) {
@@ -135,8 +128,12 @@ if (marker) {
   else symbol.setAttribute('aria-hidden', 'true');
 }
 add(name, 'span', marker?.displayName ?? m.name);
+if (m.isTest) add(text, 'small', 'Testprofil');
 if (m.rank) add(text, 'small', m.rank.split(' / ').map(familyRankLabel).join(' / '));}}
-if(note)note.textContent=visible.length+' von '+familyProfiles.length+' öffentlichen Profilen'+(visible.length===0?' · Keine passenden Profile.':'');
+if(note){
+  const examples=visible.filter(profile=>profile.isTest).length;
+  note.textContent=(visible.length-examples)+' von '+familyProfiles.length+' öffentlichen Profilen'+(examples?' · '+examples+' Testprofile':'')+(visible.length===0?' · Keine passenden Profile.':'');
+}
 }
 search?.addEventListener('input',render);filter?.addEventListener('change',render);by('family-clear')?.addEventListener('click',()=>{if(search)search.value='';if(filter)filter.value='';render();search?.focus();});
 async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('https://unity-bewerbungen.marissa-konig12.workers.dev/public-members',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const data=await r.json();
