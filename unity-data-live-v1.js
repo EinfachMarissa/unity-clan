@@ -38,11 +38,14 @@ const familyRankEmoji = new Map([
   ['Kartenbauleitung', '🗺️'],
   ['Shopleitung', '🏪'],
   ['Leitungsebene', '⭐'],
+  ['Kreditverwalter', '💳'],
+  ['Finanzielle Verwaltung', '💰'],
   ['Moderator', '⚖️'],
   ['Supporter', '🎧'],
   ['Hilfe & Support', '🤝'],
   ['Sr. Rekrutierer', '🎯'],
   ['Rekrutierer', '👥'],
+  ['Rekrutierung', '📣'],
   ['Werbemanager', '📢'],
   ['Eventhelfer +', '🎊'],
   ['Eventhelfer', '🎈'],
@@ -52,12 +55,15 @@ const familyRankEmoji = new Map([
   ['Website Verwaltung', '🌐'],
   ['Techniker', '🛠️'],
   ['Lagerhelfer', '📦'],
+  ['Händler', '💰'],
   ['Builder', '🧱'],
+  ['Redstone-Builder', '🔴'],
   ['Farmer', '🌾'],
   ['Kartenbauhelfer', '🧭'],
   ['Kartenbauer', '🗺️'],
   ['Kartenwerbung', '🪧'],
 ]);
+familyRankEmoji.set('Clanmitglied', '⚔️');
 const familyRankOrder = [...familyRankEmoji.keys()];
 const familyRankByName = new Map(familyRankOrder.map(rank => [rank.toLocaleLowerCase('de'), rank]));
 for (const [alias, rank] of [
@@ -68,9 +74,6 @@ for (const [alias, rank] of [
   familyRankByName.set(alias, rank);
 }
 const familyRankIndex = new Map(familyRankOrder.map((rank, index) => [rank, index]));
-familyRankByName.set('clanmitglied', 'Clanmitglied');
-familyRankEmoji.set('Clanmitglied', '⚔️');
-familyRankIndex.set('Clanmitglied', familyRankOrder.length);
 let familyProfiles = [];
 const familyMarkers = new Map([
   ['einfachmarissa', { symbol: '👑', label: 'Clanleitung' }],
@@ -92,12 +95,28 @@ function familyRankLabel(rank) {
   return emoji ? emoji + ' ' + rank : rank;
 }
 
+function familyRankNames(value) {
+  return value.split(' / ').map(name => {
+    const plain = name.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+    return familyRankByName.get(plain.toLocaleLowerCase('de')) ?? plain;
+  }).filter(Boolean);
+}
+
+if (list) {
+  const overview = document.createElement('details');
+  overview.className = 'family-group';
+  add(overview, 'summary', 'Alle Discord-Rollen');
+  const roles = add(overview, 'ul');
+  for (const rank of familyRankOrder) add(roles, 'li', familyRankLabel(rank));
+  list.before(overview);
+}
+
 function familyMarker(name) {
   return familyMarkers.get(name.toLocaleLowerCase('de').replace(/\s+/gu, ''));
 }
 
 function render(){if(!list||!loaded)return;const q=(search?.value||'').trim().toLocaleLowerCase('de'),rank=filter?.value||'';
-const visible=familyProfiles.filter(m=>(!rank||m.rank===rank)&&`${m.name} ${familyMarker(m.name)?.displayName ?? ''} ${m.rank}`.toLocaleLowerCase('de').includes(q));const groups=new Map();
+const visible=familyProfiles.filter(m=>(!rank||m.rank.split(' / ').includes(rank))&&`${m.name} ${familyMarker(m.name)?.displayName ?? ''} ${m.rank}`.toLocaleLowerCase('de').includes(q));const groups=new Map();
 for (const member of visible) {
   const groupName = member.rank || 'Mitglieder';
   if (!groups.has(groupName)) groups.set(groupName, []);
@@ -116,7 +135,7 @@ if (marker) {
   else symbol.setAttribute('aria-hidden', 'true');
 }
 add(name, 'span', marker?.displayName ?? m.name);
-if (m.rank) add(text, 'small', familyRankLabel(m.rank));}}
+if (m.rank) add(text, 'small', m.rank.split(' / ').map(familyRankLabel).join(' / '));}}
 if(note)note.textContent=visible.length+' von '+familyProfiles.length+' öffentlichen Profilen'+(visible.length===0?' · Keine passenden Profile.':'');
 }
 search?.addEventListener('input',render);filter?.addEventListener('change',render);by('family-clear')?.addEventListener('click',()=>{if(search)search.value='';if(filter)filter.value='';render();search?.focus();});
@@ -126,7 +145,7 @@ const total=Number.isInteger(data.count)&&data.count>=profiles.length?data.count
 set('member-total',total??'—');set('member-public',profiles.length);set('member-ranks',ranks.size);
 if (list) {
   familyProfiles = profiles.map(({ name, rank }) => ({
-    name, rank: familyRankByName.get(rank.toLocaleLowerCase('de')) ?? '',
+    name, rank: familyRankNames(rank).join(' / '),
   })).sort((a, b) =>
     (familyRankIndex.get(a.rank) ?? familyRankIndex.size)
     - (familyRankIndex.get(b.rank) ?? familyRankIndex.size)
